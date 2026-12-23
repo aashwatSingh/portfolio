@@ -6,7 +6,12 @@
   "outputDirectory": "out",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [{ "source": "/work", "destination": "/#work", "permanent": false }],
+  "redirects": [
+    { "source": "/work", "destination": "/#work", "permanent": false },
+    { "source": "/resume.pdf", "destination": "/aashwat-singh-resume.pdf", "permanent": false },
+    { "source": "/projects/:path*", "destination": "/#work", "permanent": false },
+    { "source": "/play/:path*", "destination": "/#work", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

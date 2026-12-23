@@ -41,6 +41,14 @@ describe('pages', { concurrency: 4 }, () => {
     assert.equal(page.url(), `${app.base}/#work`);
   });
 
+  test('addresses from the previous portfolio, which now forwards here, still lead somewhere', async (t) => {
+    const page = await app.open(t, '/projects/washbuddy');
+    assert.equal(page.url(), `${app.base}/#work`);
+    const resume = await fetch(`${app.base}/resume.pdf`);
+    assert.equal(resume.url, `${app.base}/aashwat-singh-resume.pdf`);
+    assert.equal(resume.headers.get('content-type'), 'application/pdf');
+  });
+
   for (const path of ['/', '/about'])
     test(`${path} shows the GitHub bio word for word`, async (t) => {
       const page = await app.open(t, path);

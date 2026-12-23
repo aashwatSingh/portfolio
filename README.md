@@ -66,6 +66,9 @@ It needs `pdflatex` (on Ubuntu, `apt install texlive-latex-extra texlive-fonts-r
 
 After changing the top of the home page, `npm run build && npm run make:social` retakes the share image.
 
+The `/resume.pdf`, `/projects` and `/play` redirects in `vercel.json` are for links to my previous portfolio, whose
+address forwards here.
+
 See [SECURITY.md](SECURITY.md) for how the site is locked down. Fonts are Archivo, JetBrains Mono and Instrument Serif
 under the SIL Open Font License, and Latin Modern under the GUST Font License (`src/fonts/`). The resume template is
 [Jake Gutierrez's](https://github.com/jakegut/resume), under the MIT License.

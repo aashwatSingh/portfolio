@@ -12,7 +12,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 export function serve(port = 4173) {
   const server = createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
-    const redirect = config.redirects.find((r) => r.source === pathname);
+    const redirect = config.redirects.find((r) => new RegExp(`^${r.source.replace('/:path*', '(/.*)?')}$`).test(pathname));
     if (redirect) return res.writeHead(307, { location: redirect.destination }).end();
     for (const { source, headers } of config.headers)
       if (new RegExp(`^${source}$`).test(pathname))
