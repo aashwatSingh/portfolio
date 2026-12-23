@@ -1,9 +1,37 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { chromium } from 'playwright';
-import { eventually, loaded, names, shows, site } from './helpers.mjs';
+import { engine, eventually, loaded, names, shows, site } from './helpers.mjs';
 
 const app = site(1);
+/** Only Chromium can stand in a pretend microphone. */
+const micTest = { skip: engine !== 'chromium' && 'needs a pretend microphone' };
+
+/** A browser whose microphone hears one steady note, given in semitones from A4. */
+async function hearing(t, semitones) {
+  const rate = 48000;
+  const wav = Buffer.alloc(44 + rate * 4);
+  wav.write('RIFF', 0); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(wav.length - 44, 40);
+  // A whole number of cycles in the file, so it loops without a click.
+  const hz = Math.round(440 * 2 ** (semitones / 12) * 2) / 2;
+  for (let i = 0; i < rate * 2; i++) wav.writeInt16LE(Math.round(14000 * Math.sin((2 * Math.PI * hz * i) / rate)), 44 + i * 2);
+  const folder = mkdtempSync(join(tmpdir(), 'note-'));
+  writeFileSync(join(folder, 'note.wav'), wav);
+  const browser = await chromium.launch({
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${join(folder, 'note.wav')}`],
+  });
+  t.after(async () => {
+    await browser.close();
+    rmSync(folder, { recursive: true });
+  });
+  return browser;
+}
 
 test('every demo on the home page opens and closes in place', async (t) => {
   const page = await app.open(t, '/');
@@ -24,6 +52,22 @@ test('every demo on the home page opens and closes in place', async (t) => {
   }
   assert.equal(page.url(), `${app.base}/`);
   assert.deepEqual(page.problems, []);
+});
+
+test('a demo that fails to download leaves the rest of the page alone, and reloading brings it back', async (t) => {
+  const page = await app.open(t, '/');
+  const chunks = '**/_next/static/chunks/**';
+  await page.route(chunks, (route) => route.abort());
+  await page.getByRole('button', { name: 'Try it Songbox' }).click();
+  const demo = page.getByRole('region', { name: 'Songbox demo' });
+  await shows(demo, /This demo didn't load/);
+  assert.equal(await page.getByRole('heading', { level: 3, name: 'Resurvey' }).count(), 1);
+  await page.unroute(chunks);
+  await demo.getByRole('button', { name: 'Reload the page' }).click();
+  await page.waitForURL(/#songbox$/);
+  await page.getByRole('button', { name: 'Try it Songbox' }).click();
+  await loaded(demo);
+  await demo.getByRole('button', { name: 'Play', exact: true }).waitFor();
 });
 
 test('Tax Shoebox: cache first, then Claude, then your own correction', async (t) => {
@@ -72,7 +116,11 @@ describe('Songbox', { concurrency: 3 }, () => {
     const start = Number(await lane.getAttribute('aria-valuenow'));
     await lane.press('ArrowUp');
     assert.equal(Number(await lane.getAttribute('aria-valuenow')), start + 1);
-    await shows(demo, /\d+%\s*on pitch, within half a semitone/);
+    // Humming stops when the page loses focus, which another test's page can cause, so keep pressing.
+    await eventually(async () => {
+      await lane.press('ArrowUp');
+      assert.match(await demo.innerText(), /\d+%\s*on pitch, within half a semitone/);
+    });
     assert.deepEqual(page.problems, []);
   });
 
@@ -83,7 +131,25 @@ describe('Songbox', { concurrency: 3 }, () => {
     assert.deepEqual(page.problems, []);
   });
 
-  test('a working microphone is listened to, within the security policy', async (t) => {
+  test('the microphone scores a note that is in tune', micTest, async (t) => {
+    const { page, demo } = await app.demo(t, 'songbox', { browser: await hearing(t, -9) }); // the song's first note
+    await demo.getByRole('button', { name: 'Use my mic' }).click();
+    await shows(demo.getByRole('status'), /Listening/);
+    await demo.getByRole('button', { name: 'Play', exact: true }).click();
+    await shows(demo, /([3-9]\d|100)%\s*on pitch/); // it holds one note while the tune moves on
+    assert.deepEqual(page.problems, []);
+  });
+
+  test('the microphone scores nothing for a note that is not in the song', micTest, async (t) => {
+    const { demo } = await app.demo(t, 'songbox', { browser: await hearing(t, -3) });
+    await demo.getByRole('button', { name: 'Use my mic' }).click();
+    await shows(demo.getByRole('status'), /Listening/);
+    await demo.getByRole('button', { name: 'Play', exact: true }).click();
+    await demo.getByText('number', { exact: false }).first().waitFor();
+    await shows(demo, /\b0%\s*on pitch/);
+  });
+
+  test('a working microphone is listened to, within the security policy', micTest, async (t) => {
     const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
     t.after(() => browser.close());
     const { page, demo } = await app.demo(t, 'songbox', { browser });

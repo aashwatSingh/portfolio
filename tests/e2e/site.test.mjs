@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { eventually, loaded, names, pages, site, slugs } from './helpers.mjs';
+import { engine, eventually, loaded, names, pages, site, slugs } from './helpers.mjs';
 
 const app = site(0);
 const out = new URL('../../out/', import.meta.url);
@@ -95,6 +95,17 @@ describe('security', () => {
     );
     assert.deepEqual(found, []);
   });
+});
+
+test('the smoke gives way to the still picture on a computer too slow for it', { skip: engine !== 'chromium' && 'needs a way to slow the processor' }, async (t) => {
+  const page = await app.open(t, '/about');
+  await page.evaluate(() => localStorage.setItem('smoke:gl', 'force'));
+  await page.goto(app.base);
+  const smoke = page.locator('canvas').first();
+  await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'true'));
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 20 });
+  await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'false'), 20000);
 });
 
 describe('layout', { concurrency: 3 }, () => {
