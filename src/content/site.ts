@@ -1,4 +1,4 @@
-/** Everything here is public already. No email address or phone number belongs in this repository. */
+/** Everything here is public already. The email address is only on the resume PDF, and the phone number is nowhere. */
 export const site = {
   name: 'Aashwat Singh',
   /** The GitHub bio, word for word. It is the only bio on the site. */

@@ -17,7 +17,7 @@ const tex = (text) =>
     .replace(/–/g, '--')
     .replace(/’/g, "'");
 const link = (url) => `\\href{${url}}{\\underline{${tex(url.replace(/^https:\/\/(www\.)?/, ''))}}}`;
-const items = (points) => (points.length ? `\\resumeItemListStart\n${points.map((p) => `  \\resumeItem{${tex(p)}}`).join('\n')}\n\\resumeItemListEnd` : '\\vspace{1pt}');
+const items = (points) => (points.length ? `\\resumeItemListStart\n${points.map((p) => `  \\resumeItem{${tex(p)}}`).join('\n')}\n\\resumeItemListEnd` : '\\vspace{-11pt}');
 const job = ({ title, place, sub, when, points }, school = false) =>
   `\\resumeSubheading{${tex(title)}}{${tex(school ? place : when)}}{${tex(sub)}}{${tex(school ? when : place)}}\n${items(points)}`;
 const project = ({ name, tools, when, href, points }) => {
@@ -26,7 +26,9 @@ const project = ({ name, tools, when, href, points }) => {
 };
 const list = (entries) => `\\resumeSubHeadingListStart\n${entries.join('\n')}\n\\resumeSubHeadingListEnd`;
 
-const contact = ['Frisco, TX', link(site.linkedin), link(site.github), link(site.url)].join(' $|$ ');
+/** On the resume only. The site's pages leave it out, and a browser test makes sure of it. */
+const EMAIL = 'aashwat.singh@gmail.com';
+const contact = [`\\href{mailto:${EMAIL}}{\\underline{${tex(EMAIL)}}}`, link(site.linkedin), link(site.github), link(site.url)].join(' $|$ ');
 const body = `\\begin{center}
   \\textbf{\\Huge \\scshape ${tex(site.name)}} \\\\ \\vspace{1pt}
   \\small ${contact}

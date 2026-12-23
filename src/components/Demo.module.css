@@ -25,3 +25,8 @@
   padding: clamp(16px, 2.4vw, 28px);
   min-height: 420px;
 }
+.failed {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}

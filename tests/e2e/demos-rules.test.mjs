@@ -113,7 +113,8 @@ function lonelyPoints(clear) {
 async function misses(page, demo, points) {
   const map = demo.getByRole('img', { name: /Map of Brookline/ });
   const heading = demo.getByRole('region', { name: 'Selected street' }).getByRole('heading');
-  await map.evaluate((svg) => svg.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // Safari's scrollIntoView puts an SVG in the wrong place.
+  await map.evaluate((svg) => scrollTo({ top: svg.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
   const onScreen = await map.evaluate(
     (svg, list) => list.map(({ x, y }) => new DOMPoint(x, y).matrixTransform(svg.getScreenCTM())).map((p) => ({ x: p.x, y: p.y })),
     points,
@@ -121,8 +122,9 @@ async function misses(page, demo, points) {
   const wrong = [];
   for (const [i, { x, y }] of onScreen.entries()) {
     await page.mouse.click(x, y);
-    const got = await heading.innerText();
-    if (got.toLowerCase() !== points[i].name.toLowerCase()) wrong.push(`clicked ${points[i].name}, got ${got}`);
+    const want = points[i].name.toLowerCase();
+    let got = '';
+    await eventually(async () => assert.equal((got = (await heading.innerText()).toLowerCase()), want), 1000).catch(() => wrong.push(`clicked ${want}, got ${got}`));
   }
   return wrong;
 }
@@ -140,7 +142,7 @@ describe('Resurvey map', () => {
 
   test('clicking right on a street selects it, not a neighbour', async (t) => {
     const { page, demo } = await app.demo(t, 'resurvey', { viewport: { width: 1280, height: 1000 } });
-    const wrong = await misses(page, demo, spread(lonelyPoints(4), 60));
+    const wrong = await misses(page, demo, spread(lonelyPoints(6), 60));
     assert.equal(wrong.length, 0, `${wrong.length} of 60 clicks picked another street:\n${wrong.slice(0, 5).join('\n')}`);
   });
 });

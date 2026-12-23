@@ -12,7 +12,7 @@ secret, so most ways of attacking a website have nothing to act on. What's left 
 | The microphone is misused | `Permissions-Policy` turns off the camera, location and the rest. The microphone is allowed for Songbox only, after a click and the browser's own prompt. Audio is measured in the page and never recorded or sent |
 | Text typed into a demo is run as code | React escapes it, nothing uses `dangerouslySetInnerHTML`, and no input leaves the page |
 | A dependency is compromised | Three runtime dependencies with exact versions and a lockfile, `npm ci`, an audit in CI, weekly Dependabot updates, and CI actions pinned to a commit |
-| Personal details leak | No email address or phone number is in the site. A test fails if one appears |
+| Personal details leak | No page has an email address or phone number, and a test fails if one appears. The email address is only on the resume PDF |
 
 The headers are in `vercel.json`. `npm run serve` sends the same ones locally, and the browser tests run under them.
 

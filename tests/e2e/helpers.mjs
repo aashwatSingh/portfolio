@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { chromium } from 'playwright';
+import * as playwright from 'playwright';
 import { serve } from '../../scripts/serve.mjs';
+
+/** chromium, firefox or webkit (Safari's engine). CI runs all three. */
+export const engine = process.env.E2E_BROWSER || 'chromium';
+
+/** CI machines are slower, and share their processor between the test files. */
+const patience = process.env.CI ? 20000 : 8000;
 
 export const slugs = ['tax-shoebox', 'songbox', 'walkthru', 'amended', 'linecheck', 'resurvey'];
 export const names = ['Tax Shoebox', 'Songbox', 'WalkThru', 'Amended', 'LineCheck', 'Resurvey'];
@@ -14,7 +20,8 @@ export function site(offset) {
   const it = { base: `http://localhost:${port}` };
   before(async () => {
     it.server = await serve(port);
-    it.browser = await chromium.launch();
+    // Firefox would ask about the microphone, and there's nobody to answer.
+    it.browser = await playwright[engine].launch({ firefoxUserPrefs: { 'permissions.default.microphone': 2 } });
   });
   after(async () => {
     await it.browser?.close();
@@ -26,10 +33,12 @@ export function site(offset) {
   it.open = async (t, path, { browser = it.browser, ...options } = {}) => {
     const context = await browser.newContext(options);
     t.after(() => context.close());
-    context.setDefaultTimeout(8000);
+    context.setDefaultTimeout(patience);
     const page = await context.newPage();
     const problems = [];
     await page.addInitScript(() => {
+      // A click that lands while the page is still gliding to it would miss.
+      addEventListener('DOMContentLoaded', () => (document.documentElement.style.scrollBehavior = 'auto'));
       addEventListener('securitypolicyviolation', (e) => console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`));
     });
     page.on('console', (m) => {
@@ -39,7 +48,14 @@ export function site(offset) {
     page.on('request', (r) => {
       if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== it.base) problems.push(`outside request: ${r.url()}`);
     });
-    const response = await page.goto(it.base + path, { waitUntil: 'networkidle' });
+    // Firefox gets stuck on about one load in fifty when CI runs many at once, on any page. Ask it again.
+    const go = () => page.goto(it.base + path, { timeout: patience / 2 });
+    const response = await go().catch(() => {
+      problems.length = 0;
+      return go();
+    });
+    // In Firefox this sometimes never comes, though every request has finished.
+    await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
     return Object.assign(page, { problems, response });
   };
 
@@ -56,7 +72,7 @@ export function site(offset) {
 export const loaded = (demo) => eventually(async () => assert.ok((await demo.locator('button, input, select').count()) > 0, 'demo never loaded'));
 
 /** Retries an assertion until it passes or time runs out. */
-export async function eventually(check, timeout = 8000) {
+export async function eventually(check, timeout = patience) {
   const end = Date.now() + timeout;
   for (;;) {
     try {

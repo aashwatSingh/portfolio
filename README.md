@@ -48,9 +48,9 @@ python scripts/export-demo-data.py path/to/that/folder
 | --- | --- |
 | `npm run lint` and `npm run typecheck` | Code style and types |
 | `npm test` | The ports against the originals, and the contrast of every color in both themes |
-| `npm run build` then `npm run test:e2e` | Every page and demo in a real browser, under the real security headers |
+| `npm run build` then `npm run test:e2e` | Every page and demo in a real browser, under the real security headers. `E2E_BROWSER` picks `chromium`, `firefox` or `webkit` (Safari) |
 
-GitHub Actions runs all of them on every push.
+GitHub Actions runs all of them on every push, in all three browsers.
 
 ## Editing the resume
 
