@@ -55,7 +55,7 @@ export default function Resume() {
     <>
       <div className="no-print">
         <PageHeader path="/resume" aside="December 2026" title="Resume" actions={<a className="btn btn-primary" href="/aashwat-singh-resume.pdf" download>Download PDF</a>}>
-          <p>One page. The PDF is the same thing, ready to print or attach.</p>
+          <p>One page. The PDF is ready to print or attach, and has my email address.</p>
         </PageHeader>
       </div>
       <div className={`wrap ${styles.outer}`}>
