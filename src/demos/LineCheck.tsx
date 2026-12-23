@@ -10,11 +10,11 @@ const attempts = data.attempts as Record<string, Attempt[]>;
 const pages = data.pages as unknown as Record<string, Page[]>;
 
 const TITLES: Record<string, string> = {
-  'maya-carryover': 'Maya: what loss carries into 2024?',
-  'daniel-carryover': 'Daniel: what loss carries into 2024? (amended return)',
-  'priya-carryover': 'Priya: what loss carries into 2024?',
-  'maya-agi': 'Maya: what was the adjusted gross income?',
-  'priya-taxable': 'Priya: what taxable income was reported?',
+  'maya-carryover': 'Maya: loss carried into 2024',
+  'daniel-carryover': 'Daniel: loss carried into 2024',
+  'priya-carryover': 'Priya: loss carried into 2024',
+  'maya-agi': 'Maya: adjusted gross income',
+  'priya-taxable': 'Priya: taxable income',
 };
 const NAMES: Record<string, string> = {
   grounded: 'Cites a source', found: 'Page exists', form: 'Right form', tax_year: 'Right year', current_version: 'Current version',
@@ -76,7 +76,7 @@ export default function LineCheck() {
           {attempt.citations.length === 0 && <p className="muted">It cites nothing.</p>}
           {attempt.citations.map((c, i) => (
             <label key={`${id}-${pick}-${i}`} className={styles.cite}>
-              <span className="mono">{c.doc} p.{c.page}, line {c.line}</span>
+              <span className="mono">{c.doc}<br />page {c.page}, line {c.line}</span>
               <input className="field mono" type="number" step="50" value={edits[i] ?? String(c.value)} onChange={(e) => setEdits((o) => ({ ...o, [i]: e.target.value }))} aria-label={`Value cited from ${c.doc} page ${c.page} line ${c.line}`} />
             </label>
           ))}

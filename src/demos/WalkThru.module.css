@@ -27,6 +27,7 @@
   clip-path: inset(0 calc(100% - var(--at)) 0 0);
 }
 .edge {
+  forced-color-adjust: none;
   position: absolute;
   inset: 0 auto 0 var(--at);
   width: 2px;
@@ -114,7 +115,8 @@
 .hash dd {
   margin: 0;
   overflow-wrap: anywhere;
-  line-height: 1.45;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 .hash div[data-same='false'] dd,
 .match[data-same='false'] {

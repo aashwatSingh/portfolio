@@ -182,7 +182,7 @@ export default function Songbox() {
           <label><span>Tempo <b>{tempo}%</b></span><input type="range" min={60} max={130} step={5} value={tempo} onChange={(e) => change({ tempo: Number(e.target.value) })} /></label>
         </div>
         <p className={styles.score}>
-          <span className="figure">{result === null ? '--' : `${result}%`}</span>
+          <span className="figure" data-idle={result === null || undefined}>{result ?? 0}%</span>
           <span>{result === null ? 'Sing or drag while it plays' : 'on pitch, within half a semitone'}</span>
         </p>
       </div>

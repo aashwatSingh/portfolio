@@ -3,6 +3,10 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    # New major versions need a person. Security fixes still arrive, whatever the version.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
       everything: { patterns: ['*'] }
   - package-ecosystem: github-actions

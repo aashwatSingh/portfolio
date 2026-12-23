@@ -43,7 +43,7 @@ export function Footer() {
           <span>Built with SHWAT UI and Claude Code</span>
         </p>
       </div>
-      <p className={`display ${styles.word}`} aria-hidden="true">Singh<span className="stop">.</span></p>
+      <p className={`display ${styles.word}`} aria-hidden="true"><span className="stop">.</span></p>
     </footer>
   );
 }

@@ -385,6 +385,20 @@ input[type='range'] {
   100% { clip-path: inset(100% 0 0 0); transform: none; }
 }
 
+/* Windows high-contrast mode drops colors, so show what's selected with the system's own highlight. */
+@media (forced-colors: active) {
+  [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: SelectedItem !important;
+    border-color: SelectedItem !important;
+    color: SelectedItemText !important;
+  }
+  .chrome {
+    background: none;
+    color: CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

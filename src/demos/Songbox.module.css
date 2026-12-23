@@ -12,6 +12,11 @@
 .line span[data-on] {
   color: var(--accent);
 }
+@media (forced-colors: active) {
+  .line span[data-on] {
+    text-decoration: underline;
+  }
+}
 .line span[data-sung] {
   color: var(--text);
 }
@@ -19,6 +24,7 @@
   margin-top: 8px;
 }
 .lane {
+  forced-color-adjust: none;
   width: 100%;
   height: 230px;
   margin: 18px 0 22px;
@@ -57,6 +63,9 @@
 .score :global(.figure) {
   font-size: 2.4rem;
   color: var(--text);
+}
+.score [data-idle] {
+  color: var(--faint);
 }
 .note {
   min-height: 1.6em;

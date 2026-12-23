@@ -45,8 +45,7 @@
 }
 .limits li {
   border-top: 1px solid var(--line);
-  padding: 14px 0;
-  max-width: 68ch;
+  padding: 14px max(0px, 100% - 68ch) 14px 0;
 }
 .stack {
   border-top: 1px solid var(--line);

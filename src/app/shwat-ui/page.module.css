@@ -2,9 +2,16 @@
   position: relative;
   display: flex;
   align-items: end;
-  min-height: min(100svh, 900px);
+  min-height: min(100svh, 780px);
   padding-bottom: clamp(32px, 5vw, 56px);
   overflow: hidden;
+}
+.hero :global(.path) {
+  border-color: rgb(237 237 237 / 0.28);
+  color: var(--text);
+}
+.hero :global(.path b) {
+  color: inherit;
 }
 .intro {
   color: var(--text);
@@ -70,6 +77,9 @@
   }
 }
 @media (max-width: 520px) {
+  .rows li {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .rules div {
     grid-template-columns: minmax(0, 1fr);
   }

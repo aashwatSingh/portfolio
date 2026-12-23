@@ -42,6 +42,10 @@ export default function Resurvey() {
   const [cfg, setCfg] = useState(DEFAULTS);
   const results = useMemo(() => run(town, cfg), [cfg]);
   const totals = useMemo(() => tally(results), [results]);
+  const flagged = useMemo(
+    () => results.map((r, i) => [r, i] as const).filter(([r]) => r.status).sort((a, b) => a[0].segment.name.localeCompare(b[0].segment.name)),
+    [results],
+  );
   const queue = useMemo(
     () => results.map((r, i) => [r, i] as const).filter(([r]) => r.status && r.status !== 'AUTO_CARRY').sort((a, b) => Math.abs(b[0].delta) - Math.abs(a[0].delta)).slice(0, 5),
     [results],
@@ -63,6 +67,13 @@ export default function Resurvey() {
           {BUCKETS.map(([b]) => <path key={b} data-bucket={b} d={paths.filter((_, i) => results[i].status === b).join('')} />)}
           <path className={styles.picked} d={paths[picked]} />
         </svg>
+        <label className={styles.find}>
+          <span className="label">Or choose a flagged street</span>
+          <select className="field" value={results[picked].status ? picked : ''} onChange={(e) => setPicked(Number(e.target.value))}>
+            {!results[picked].status && <option value="">{title(results[picked].segment.name)}, not flagged</option>}
+            {flagged.map(([r, i]) => <option key={i} value={i}>{title(r.segment.name)}</option>)}
+          </select>
+        </label>
         <Street result={results[picked]} />
       </div>
 

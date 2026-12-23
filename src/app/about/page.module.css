@@ -14,7 +14,7 @@
 }
 .rows li {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
+  grid-template-columns: 11.5rem minmax(0, 1fr);
   align-items: baseline;
   gap: 8px 24px;
   border-top: 1px solid var(--line);

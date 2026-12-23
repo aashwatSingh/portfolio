@@ -83,6 +83,12 @@
   font-size: 0.72em;
 }
 @media (max-width: 620px) {
+  .contact {
+    flex-direction: column;
+  }
+  .contact > * + *::before {
+    content: none;
+  }
   .sheet article,
   .skills {
     padding-inline: 0;

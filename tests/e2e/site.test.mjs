@@ -107,6 +107,17 @@ describe('layout', { concurrency: 3 }, () => {
         .slice(0, 6)
         .map((e) => `${e.tagName}.${e.getAttribute('class')} ${Math.round(e.getBoundingClientRect().right)}px`);
     });
+  /** Anything in a demo that runs into the padding on its right. */
+  const spilling = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-demo]')].flatMap((demo) => {
+        const body = demo.lastElementChild;
+        const edge = body.getBoundingClientRect().right - parseFloat(getComputedStyle(body).paddingRight);
+        return [...body.querySelectorAll('input, select, textarea, button, canvas, svg, table, p, li')]
+          .filter((e) => e.getBoundingClientRect().right > edge + 1)
+          .map((e) => `${demo.dataset.demo}: ${e.tagName} ${e.id}`);
+      }),
+    );
   const narrow = { viewport: { width: 320, height: 700 } };
 
   test('at 320px the home page does not scroll sideways with every demo open', async (t) => {
@@ -115,6 +126,7 @@ describe('layout', { concurrency: 3 }, () => {
     for (const name of names) await loaded(page.getByRole('region', { name: `${name} demo` }));
     await page.waitForLoadState('networkidle');
     assert.deepEqual(await sideways(page), []);
+    assert.deepEqual(await spilling(page), []);
   });
 
   for (const path of pages.slice(1))
