@@ -1,8 +1,22 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, type ComponentType, type ReactNode } from 'react';
+import { Component, type ComponentType, type ReactNode, useSyncExternalStore } from 'react';
 import styles from './Demo.module.css';
+
+const never = () => () => {};
+/** False in the page's HTML, true once React runs this part of the page. */
+const useReady = () => useSyncExternalStore(never, () => true, () => false);
+
+/**
+ * On a project page the demo is in the HTML, so it can be seen before its code arrives. Until then it can't be
+ * used, or a slider would move and change nothing.
+ */
+function whenReady({ default: Body }: { default: ComponentType }): ComponentType {
+  return function ReadyDemo() {
+    return <div className={styles.wait} inert={!useReady()}><Body /></div>;
+  };
+}
 
 const loading = () => <p className="label faint">Loading</p>;
 
@@ -11,12 +25,12 @@ const loading = () => <p className="label faint">Loading</p>;
  * demo's styles in the page's HTML, so a demo that is there from the start never shows up unstyled.
  */
 const demos: Record<string, ComponentType> = {
-  'tax-shoebox': dynamic(() => import('@/demos/TaxShoebox'), { loading }),
-  songbox: dynamic(() => import('@/demos/Songbox'), { loading }),
-  walkthru: dynamic(() => import('@/demos/WalkThru'), { loading }),
-  amended: dynamic(() => import('@/demos/Amended'), { loading }),
-  linecheck: dynamic(() => import('@/demos/LineCheck'), { loading }),
-  resurvey: dynamic(() => import('@/demos/Resurvey'), { loading }),
+  'tax-shoebox': dynamic(() => import('@/demos/TaxShoebox').then(whenReady), { loading }),
+  songbox: dynamic(() => import('@/demos/Songbox').then(whenReady), { loading }),
+  walkthru: dynamic(() => import('@/demos/WalkThru').then(whenReady), { loading }),
+  amended: dynamic(() => import('@/demos/Amended').then(whenReady), { loading }),
+  linecheck: dynamic(() => import('@/demos/LineCheck').then(whenReady), { loading }),
+  resurvey: dynamic(() => import('@/demos/Resurvey').then(whenReady), { loading }),
 };
 
 /**

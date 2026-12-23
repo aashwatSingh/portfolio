@@ -30,3 +30,12 @@
   justify-items: start;
   gap: 16px;
 }
+.wait[inert] {
+  cursor: progress;
+  animation: wait 0.3s 0.4s both; /* a fast connection never sees it */
+}
+@keyframes wait {
+  to {
+    opacity: 0.5;
+  }
+}

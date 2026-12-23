@@ -116,7 +116,7 @@ test('the smoke gives way to the still picture on a computer too slow for it', {
   await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'false'), 20000);
 });
 
-test('a demo that is in the page from the start is styled before any script runs', async (t) => {
+test('a demo that is in the page from the start is styled before any script runs, and waits to be used', async (t) => {
   const context = await app.browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -132,6 +132,8 @@ test('a demo that is in the page from the start is styled before any script runs
     });
     assert.ok(used > 3, slug);
     assert.deepEqual(unstyled, [], slug);
+    assert.equal(await page.locator('[inert] input, [inert] button, [inert] select').count() > 0, true, slug);
+    assert.equal(await page.locator('[data-demo] :is(input, button, select):not([inert] *)').count(), 0, slug);
   }
 });
 

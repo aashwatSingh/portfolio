@@ -85,7 +85,12 @@ export async function openDemo(page, name) {
   return demo;
 }
 
-export const loaded = (demo) => eventually(async () => assert.ok((await demo.locator('button, input, select').count()) > 0, 'demo never loaded'));
+/** On screen, and ready to be used. */
+export const loaded = (demo) =>
+  eventually(async () => {
+    assert.ok((await demo.locator('button, input, select').count()) > 0, 'demo never loaded');
+    assert.equal(await demo.locator('[inert]').count(), 0, 'demo never became ready');
+  });
 
 /** Retries an assertion until it passes or time runs out. */
 export async function eventually(check, timeout = patience) {
