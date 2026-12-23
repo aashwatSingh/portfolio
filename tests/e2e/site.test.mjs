@@ -116,6 +116,17 @@ test('the smoke gives way to the still picture on a computer too slow for it', {
   await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'false'), 20000);
 });
 
+test('the resume prints on one sheet, with white margins', { skip: engine !== 'chromium' && 'only Chromium can print to a file' }, async (t) => {
+  const page = await app.open(t, '/resume');
+  for (const format of ['Letter', 'A4']) {
+    const pdf = (await page.pdf({ format, printBackground: true })).toString('latin1');
+    assert.equal(/\/Type \/Pages[\s\S]*?\/Count (\d+)|\/Count (\d+)[\s\S]*?\/Type \/Pages/.exec(pdf)?.slice(1).find(Boolean), '1', format);
+  }
+  await page.emulateMedia({ media: 'print' });
+  const root = await page.evaluate(() => (({ backgroundColor, colorScheme }) => ({ backgroundColor, colorScheme }))(getComputedStyle(document.documentElement)));
+  assert.deepEqual(root, { backgroundColor: 'rgb(255, 255, 255)', colorScheme: 'light' });
+});
+
 test('a demo that is in the page from the start is styled before any script runs, and waits to be used', async (t) => {
   const context = await app.browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
   t.after(() => context.close());

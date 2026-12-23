@@ -120,7 +120,7 @@ function Street({ result }: { result: Result }) {
   const { segment, before, findings, delta, status, planScore } = result;
   return (
     <section className={styles.street} aria-label="Selected street" aria-live="polite">
-      <h4 className="display title-small">{title(segment.name)}</h4>
+      <p className={`display title-small ${styles.name}`}>{title(segment.name)}</p>
       <p className={styles.scores}>
         <span>{town.prev.id} <b>{fixed(before, 1)}</b></span>
         <span>{town.now.id} <b>{fixed(segment.now, 1)}</b></span>

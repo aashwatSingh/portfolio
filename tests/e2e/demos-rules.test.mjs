@@ -90,7 +90,7 @@ test('Resurvey: choosing a street in the list shows its details', async (t) => {
   await choice.click();
   assert.equal(await choice.getAttribute('aria-pressed'), 'true');
   const street = demo.getByRole('region', { name: 'Selected street' });
-  await street.getByRole('heading', { name }).waitFor();
+  await street.getByText(name, { exact: true }).waitFor();
   await shows(street, new RegExp(`${town.prev.id}[\\s\\S]*${town.now.id}`, 'i'));
   assert.deepEqual(page.problems, []);
 });
@@ -112,7 +112,7 @@ function lonelyPoints(clear) {
 /** Clicks each point on the map and returns the ones that selected some other street. */
 async function misses(page, demo, points) {
   const map = demo.getByRole('img', { name: /Map of Brookline/ });
-  const heading = demo.getByRole('region', { name: 'Selected street' }).getByRole('heading');
+  const heading = demo.getByRole('region', { name: 'Selected street' }).locator('p').first();
   // Safari's scrollIntoView puts an SVG in the wrong place.
   await map.evaluate((svg) => scrollTo({ top: svg.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
   const onScreen = await map.evaluate(

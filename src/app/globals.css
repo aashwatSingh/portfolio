@@ -415,13 +415,13 @@ input[type='range'] {
 @media print {
   @page {
     size: letter;
-    margin: 0.5in 0.6in;
+    margin: 0.5in;
   }
-  html,
+  :root,
   body {
     background: #fff;
     color: #050505;
-    color-scheme: light; /* a dark scheme would print dark margins */
+    color-scheme: light; /* a dark scheme would print black margins */
   }
   .no-print {
     display: none !important;

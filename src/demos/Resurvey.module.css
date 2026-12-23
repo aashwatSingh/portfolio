@@ -124,7 +124,7 @@
   padding-top: 20px;
   font-size: 0.9375rem;
 }
-.street h4 {
+.street .name {
   font-size: 1.25rem;
 }
 .street p b {
