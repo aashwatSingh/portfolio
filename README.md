@@ -1,5 +1,9 @@
 # Portfolio
 
+**[aashwat-singh.vercel.app](https://aashwat-singh.vercel.app)**
+
+![The top of the home page: my name in wide type over violet smoke](public/social.png)
+
 My portfolio: six products with a demo of each built into the page, how I made the SHWAT UI skill, and my resume.
 
 Next.js 16, React 19 and TypeScript, exported as static files and hosted on Vercel. Styled with SHWAT UI in plain

@@ -112,8 +112,9 @@
 .street {
   display: grid;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
+  align-content: start;
+  min-height: 11.5rem; /* so the page holds still from street to street */
+  padding-top: 20px;
   font-size: 0.9375rem;
 }
 .street h4 {

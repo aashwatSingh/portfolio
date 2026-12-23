@@ -6,13 +6,12 @@ export const site = {
   location: 'Frisco, Texas',
   github: 'https://github.com/aashwatSingh',
   linkedin: 'https://www.linkedin.com/in/aashwat-singh',
-  /** The live address, for the resume. Empty until the site is deployed. */
-  url: '',
+  url: 'https://aashwat-singh.vercel.app',
 };
 
-/** Vercel sets this while it builds, so links in previews and the sitemap follow the real address. */
+/** Vercel sets the host while it builds, so a custom domain added there is picked up in links and the sitemap. */
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-export const siteUrl = host ? `https://${host}` : 'http://localhost:4173';
+export const siteUrl = host ? `https://${host}` : site.url;
 
 /** The order here is the order in the path labels. */
 export const nav = [

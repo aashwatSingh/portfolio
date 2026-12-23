@@ -66,6 +66,7 @@ export default function Resume() {
               <span>Frisco, TX</span>
               <a href={site.linkedin}>{short(site.linkedin)}</a>
               <a href={site.github}>{short(site.github)}</a>
+              <a href={site.url}>{short(site.url)}</a>
             </p>
           </header>
           <Section title="Education">{education.map((e) => <JobEntry key={e.title} job={e} school />)}</Section>

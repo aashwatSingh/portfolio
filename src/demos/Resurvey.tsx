@@ -63,6 +63,7 @@ export default function Resurvey() {
           {BUCKETS.map(([b]) => <path key={b} data-bucket={b} d={paths.filter((_, i) => results[i].status === b).join('')} />)}
           <path className={styles.picked} d={paths[picked]} />
         </svg>
+        <Street result={results[picked]} />
       </div>
 
       <div>
@@ -99,7 +100,6 @@ export default function Resurvey() {
             </li>
           ))}
         </ul>
-        <Street result={results[picked]} />
       </div>
     </div>
   );

@@ -26,7 +26,7 @@ const project = ({ name, tools, when, href, points }) => {
 };
 const list = (entries) => `\\resumeSubHeadingListStart\n${entries.join('\n')}\n\\resumeSubHeadingListEnd`;
 
-const contact = ['Frisco, TX', link(site.linkedin), link(site.github), ...(site.url ? [link(site.url)] : [])].join(' $|$ ');
+const contact = ['Frisco, TX', link(site.linkedin), link(site.github), link(site.url)].join(' $|$ ');
 const body = `\\begin{center}
   \\textbf{\\Huge \\scshape ${tex(site.name)}} \\\\ \\vspace{1pt}
   \\small ${contact}
