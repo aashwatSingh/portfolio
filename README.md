@@ -2,7 +2,7 @@
 
 **[aashwat-singh.vercel.app](https://aashwat-singh.vercel.app)**
 
-![The top of the home page: my name in wide type over violet smoke](public/social.png)
+![The top of the home page: my name in wide type over black and violet liquid metal](public/social.png)
 
 My portfolio: six products with a demo of each built into the page, how I made the SHWAT UI skill, and my resume.
 

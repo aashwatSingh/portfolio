@@ -5,12 +5,13 @@ export const steps = [
   { title: 'Write the look down', text: 'I had Claude Code turn it into three files: the rules, the colors and classes, and the smoke. The rules say what each part is for, so they still make sense on a page the original never had.' },
   { title: 'Put it on finished apps', text: 'Tax Shoebox and ProjectForge wear it now. Both already had light themes and tests, and ProjectForge has color-blind palettes, so the system had to keep all of that.' },
   { title: 'Write the mistakes down too', text: 'What went wrong while porting is in the rules as a list of traps, each with its fix. The next project starts out knowing about them.' },
+  { title: 'Turn the smoke to liquid', text: 'This site takes the look one step further. The smoke became black liquid metal that ripples when you move or tap, and the buttons fill like a spreading drop.' },
 ];
 
 export const files = [
   { name: 'SKILL.md', size: '85 lines', text: 'The rules, the steps, the traps and a checklist. Claude Code reads this first.' },
   { name: 'assets/obsidian.css', size: '233 lines', text: 'Colors for both themes, type, buttons, labels and the glitch.' },
-  { name: 'assets/smoke.ts', size: '196 lines', text: 'The smoke at the top of this page. Plain WebGL with no libraries.' },
+  { name: 'assets/smoke.ts', size: '196 lines', text: 'The original violet smoke. Plain WebGL with no libraries, like the liquid that replaced it here.' },
 ];
 
 export const rules = [

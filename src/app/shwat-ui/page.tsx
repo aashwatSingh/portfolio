@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
-import { Smoke } from '@/components/Smoke';
+import { Liquid } from '@/components/Liquid';
 import { ThemeSample } from '@/components/ThemeSample';
 import { files, rules, steps, traps, usedIn } from '@/content/shwat-ui';
 import styles from './page.module.css';
@@ -16,7 +16,7 @@ export default function ShwatUi() {
   return (
     <>
       <div className={styles.hero}>
-        <Smoke />
+        <Liquid />
         <PageHeader path="/shwat-ui" aside="Dec 2026" title={<><span className="chrome">SHWAT</span> UI<span className="stop" aria-hidden="true">.</span></>}>
           <p className={styles.intro}>
             A design system packed as a skill: a folder of instructions and files that Claude Code reads when I ask for this look.

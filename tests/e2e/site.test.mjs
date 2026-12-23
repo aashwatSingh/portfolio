@@ -105,15 +105,32 @@ describe('security', () => {
   });
 });
 
-test('the smoke gives way to the still picture on a computer too slow for it', { skip: engine !== 'chromium' && 'needs a way to slow the processor' }, async (t) => {
+test('the liquid stops moving, but stays, on a computer too slow for it', { skip: engine !== 'chromium' && 'needs a way to slow the processor' }, async (t) => {
   const page = await app.open(t, '/about');
-  await page.evaluate(() => localStorage.setItem('smoke:gl', 'force'));
+  await page.evaluate(() => localStorage.setItem('liquid:gl', 'force'));
   await page.goto(app.base);
-  const smoke = page.locator('canvas').first();
-  await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'true'));
+  const liquid = page.locator('canvas').first();
+  await eventually(async () => assert.equal(await liquid.getAttribute('data-liquid'), 'moving'));
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setCPUThrottlingRate', { rate: 20 });
-  await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'false'), 20000);
+  await eventually(async () => assert.equal(await liquid.getAttribute('data-liquid'), 'still'), 20000);
+});
+
+test('with reduced motion the liquid is a still picture, and it survives a resize', { skip: engine !== 'chromium' && 'WebGL is not always there' }, async (t) => {
+  const page = await app.open(t, '/');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  const liquid = page.locator('canvas').first();
+  await eventually(async () => assert.equal(await liquid.getAttribute('data-liquid'), 'still'));
+  const shot = async () => (await page.screenshot({ clip: { x: 0, y: 0, width: 380, height: 300 } })).toString('base64');
+  await page.waitForTimeout(200);
+  const first = await shot();
+  await page.waitForTimeout(600);
+  assert.equal(await shot(), first, 'it moved');
+  await page.setViewportSize({ width: 700, height: 800 });
+  await eventually(async () => assert.equal(await liquid.evaluate((c) => Math.abs(c.width - c.clientWidth * 0.6) <= 1), true));
+  await page.waitForTimeout(200);
+  assert.ok((await shot()).length > 40000, 'the picture was cleared'); // flat black packs down to almost nothing
 });
 
 test('the resume prints on one sheet, with white margins', { skip: engine !== 'chromium' && 'only Chromium can print to a file' }, async (t) => {

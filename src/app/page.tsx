@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PathLabel } from '@/components/PageHeader';
-import { Smoke } from '@/components/Smoke';
+import { Liquid } from '@/components/Liquid';
 import { WorkList } from '@/components/WorkList';
 import { highlights } from '@/content/about';
 import { more, projects } from '@/content/projects';
@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <section className={styles.hero}>
-        <Smoke />
+        <Liquid />
         <div className={`wrap ${styles.heroBody}`}>
           <h1 className={`display ${styles.name}`}>
             <span>Aashwat</span> <span><span className="chrome">Singh</span><span className="stop" aria-hidden="true">.</span></span>
@@ -52,7 +52,7 @@ export default function Home() {
       </section>
 
       <section className={styles.skill} aria-labelledby="skill-title">
-        <div className="bloom" aria-hidden="true" />
+        <Liquid />
         <div className="wrap">
           <PathLabel path="/shwat-ui">A skill for Claude Code</PathLabel>
           <h2 id="skill-title" className={`display title-section ${styles.title}`}>SHWAT UI</h2>
