@@ -1,0 +1,113 @@
+.hero {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.heroBody {
+  position: relative;
+  margin-top: auto;
+  padding-top: 150px;
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
+/* Sized so "AASHWAT" fills the column at every width. */
+.name {
+  font-size: min(12.9vw, 11.8rem);
+  line-height: 0.86;
+  white-space: nowrap;
+  margin: 0 0 clamp(26px, 3.6vw, 46px) -0.03em;
+}
+.name > span {
+  display: block;
+}
+.bio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 28px 70px;
+}
+.bio > p {
+  font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.75rem);
+  max-width: 24ch;
+}
+.bio > div p {
+  max-width: 44ch;
+  margin-bottom: 22px;
+  color: var(--text);
+}
+
+.title {
+  margin: 22px 0 clamp(32px, 5vw, 64px) -0.03em;
+}
+.also {
+  margin: clamp(56px, 7vw, 96px) 0 20px;
+}
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 36px clamp(28px, 4vw, 56px);
+}
+.more li {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.more h4 {
+  margin: 14px 0 8px;
+}
+.more a {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.skill {
+  position: relative;
+  margin-top: clamp(88px, 12vw, 150px);
+  padding: clamp(56px, 8vw, 104px) 0;
+}
+.skill > :first-child {
+  position: absolute;
+  inset: 0;
+}
+.skill > :last-child {
+  position: relative;
+}
+.skill :global(.path) {
+  border-color: rgb(237 237 237 / 0.28);
+  color: var(--text);
+}
+.skill :global(.path b) {
+  color: inherit;
+}
+.skillRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 56px;
+}
+.skillRow p {
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem);
+  max-width: 26ch;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: 6px 32px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+.all {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+
+@media (max-width: 760px) {
+  .bio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,65 @@
+.words {
+  min-height: 7.5rem;
+}
+.line {
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: clamp(1.5rem, 4.3vw, 3.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--faint);
+}
+.line span[data-on] {
+  color: var(--accent);
+}
+.line span[data-sung] {
+  color: var(--text);
+}
+.next {
+  margin-top: 8px;
+}
+.lane {
+  width: 100%;
+  height: 230px;
+  margin: 18px 0 22px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px clamp(28px, 4vw, 64px);
+}
+.dials {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 24px;
+}
+.dials label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.dials b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.score {
+  display: grid;
+  gap: 4px;
+  min-width: 11.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.score :global(.figure) {
+  font-size: 2.4rem;
+  color: var(--text);
+}
+.note {
+  min-height: 1.6em;
+  margin-top: 14px;
+  color: var(--muted);
+}

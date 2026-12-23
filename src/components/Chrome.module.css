@@ -1,0 +1,66 @@
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-block: 14px;
+}
+.mark {
+  font-size: 1.35rem;
+  line-height: 44px;
+  text-decoration: none;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+}
+.nav a {
+  display: block;
+  line-height: 44px;
+  text-decoration: none;
+}
+.nav a:hover {
+  color: var(--accent);
+}
+
+.footer {
+  margin-top: clamp(88px, 12vw, 160px);
+  overflow: hidden;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding-bottom: 40px;
+}
+.links p {
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+  max-width: 20ch;
+}
+.word {
+  font-size: 20.6vw;
+  line-height: 0.74;
+  text-align: center;
+  white-space: nowrap;
+  margin-top: 7vw;
+  color: var(--sunk);
+  user-select: none;
+}
+
+@media (max-width: 520px) {
+  .nav {
+    gap: 0 18px;
+  }
+  .nav a {
+    letter-spacing: 0.08em;
+  }
+}

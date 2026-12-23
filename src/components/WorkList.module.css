@@ -1,0 +1,35 @@
+.row {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 clamp(34px, 4.6vw, 60px);
+  scroll-margin-top: 12px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
+  color: var(--faint);
+}
+.name {
+  font-size: clamp(2.05rem, 8.9vw, 7.4rem);
+  margin: clamp(18px, 2.4vw, 32px) 0 clamp(14px, 1.8vw, 24px) -0.03em;
+}
+.name a {
+  text-decoration: none;
+}
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 56px;
+}
+.under > p {
+  flex: 1 1 320px;
+  max-width: 48ch;
+  font-size: 1.0625rem;
+  color: var(--muted);
+}
+.demo {
+  margin-top: 28px;
+}

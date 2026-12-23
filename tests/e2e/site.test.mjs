@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, test } from 'node:test';
+import { eventually, loaded, names, pages, site, slugs } from './helpers.mjs';
+
+const app = site(0);
+const out = new URL('../../out/', import.meta.url);
+const files = (pattern) =>
+  readdirSync(out, { recursive: true })
+    .filter((f) => pattern.test(f))
+    .map((f) => [f, readFileSync(new URL(f, out), 'utf8')]);
+const bio =
+  'I build AI apps on PostgreSQL, and tools that catch what the AI gets wrong. CS at UT Dallas, May 2028. Looking for a Summer 2027 backend or AI internship';
+
+/** Scrolls to the bottom, so links prefetch and anything lazy loads. */
+async function scrollThrough(page) {
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForLoadState('networkidle');
+}
+
+describe('pages', { concurrency: 4 }, () => {
+  for (const path of pages)
+    test(`${path} loads cleanly`, async (t) => {
+      const page = await app.open(t, path);
+      assert.equal(page.response.status(), 200);
+      assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+      await scrollThrough(page);
+      assert.deepEqual(page.problems, []);
+    });
+
+  test('an unknown address gives the 404 page', async (t) => {
+    const page = await app.open(t, '/no-such-page');
+    assert.equal(page.response.status(), 404);
+    await page.getByRole('heading', { level: 1, name: /not here/i }).waitFor();
+    // The browser always logs the 404 itself; nothing else is allowed.
+    assert.deepEqual(page.problems.filter((p) => !(p.includes('status of 404') && p.endsWith('/no-such-page'))), []);
+  });
+
+  test('/work redirects to the work list on the home page', async (t) => {
+    const page = await app.open(t, '/work');
+    assert.equal(page.url(), `${app.base}/#work`);
+  });
+
+  for (const path of ['/', '/about'])
+    test(`${path} shows the GitHub bio word for word`, async (t) => {
+      const page = await app.open(t, path);
+      const text = (await page.getByRole('main').innerText()).replace(/\s+/g, ' ');
+      assert.ok(text.includes(bio));
+    });
+
+  test('every link and file the pages point to on this site exists', async () => {
+    const wanted = new Set();
+    for (const [, html] of files(/\.html$/))
+      for (const [, url] of html.matchAll(/(?:href|src|content)="((?:https?:\/\/localhost:\d+)?\/[^"]*)"/g))
+        wanted.add(new URL(url.replaceAll('&amp;', '&'), app.base).pathname);
+    const missing = [];
+    for (const path of wanted) if ((await fetch(app.base + path)).status !== 200) missing.push(path);
+    assert.deepEqual(missing, []);
+  });
+});
+
+describe('security', () => {
+  test('every response carries a strict policy and refuses to be framed', async () => {
+    for (const path of [...pages, '/no-such-page', '/pitch-worklet.js']) {
+      const { headers } = await fetch(app.base + path);
+      const policy = headers.get('content-security-policy');
+      assert.ok(policy, path);
+      assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval|unsafe-hashes|\*/, path);
+      assert.match(policy, /default-src 'none'/);
+      assert.match(policy, /frame-ancestors 'none'/);
+      assert.equal(headers.get('x-frame-options'), 'DENY', path);
+      assert.equal(headers.get('x-content-type-options'), 'nosniff', path);
+    }
+  });
+
+  test('the built HTML has nothing inline', () => {
+    const html = files(/\.html$/);
+    assert.ok(html.length >= pages.length);
+    for (const [name, text] of html) {
+      const tags = text.match(/<[a-z][^>]*>/gi) ?? [];
+      const inline = tags.filter(
+        (tag) => /^<style\b/i.test(tag) || (/^<script\b/i.test(tag) && !/\ssrc=/.test(tag)) || /\s(style|on[a-z]+)\s*=|javascript:/i.test(tag),
+      );
+      assert.deepEqual(inline, [], name);
+    }
+  });
+
+  test('no email address or phone number is published', () => {
+    const email = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi;
+    // Needs separators between the groups, so ids, hashes and coordinates don't count.
+    const phone = /(?<![\w.-])(?:\+?1[ .-]?)?(?:\(\d{3}\) ?|\d{3}[ .-])\d{3}[ .-]\d{4}(?![\w-]|\.\d)/g;
+    const links = /\b(?:mailto:[\w%.+-]+@|tel:\+?\d)[^"'\s\\]*/gi;
+    const found = files(/\.(html|js|json|txt|xml|svg|css)$/).flatMap(([name, text]) =>
+      [email, phone, links].flatMap((p) => (text.match(p) ?? []).map((hit) => `${name}: ${hit}`)),
+    );
+    assert.deepEqual(found, []);
+  });
+});
+
+describe('layout', { concurrency: 3 }, () => {
+  const sideways = (page) =>
+    page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= width) return [];
+      return [...document.querySelectorAll('body *')]
+        .filter((e) => e.getBoundingClientRect().right > width + 1)
+        .slice(0, 6)
+        .map((e) => `${e.tagName}.${e.getAttribute('class')} ${Math.round(e.getBoundingClientRect().right)}px`);
+    });
+  const narrow = { viewport: { width: 320, height: 700 } };
+
+  test('at 320px the home page does not scroll sideways with every demo open', async (t) => {
+    const page = await app.open(t, '/', narrow);
+    for (const name of names.slice(1)) await page.getByRole('button', { name: new RegExp(`^Try it\\s+${name}$`) }).click();
+    for (const name of names) await loaded(page.getByRole('region', { name: `${name} demo` }));
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(await sideways(page), []);
+  });
+
+  for (const path of pages.slice(1))
+    test(`at 320px ${path} does not scroll sideways`, async (t) => {
+      const page = await app.open(t, path, narrow);
+      const slug = slugs.find((s) => path.endsWith(s));
+      if (slug) await loaded(page.locator(`[data-demo="${slug}"]`));
+      await page.waitForLoadState('networkidle');
+      assert.deepEqual(await sideways(page), []);
+    });
+
+  test('with reduced motion every page still shows all its content', async (t) => {
+    for (const path of pages) {
+      const page = await app.open(t, path, { reducedMotion: 'reduce' });
+      const slug = slugs.find((s) => path.endsWith(s));
+      if (slug) await loaded(page.locator(`[data-demo="${slug}"]`));
+      await eventually(async () => {
+        const unseen = await page.evaluate(() =>
+          [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, dt, dd, td, button, a)')]
+            .filter((e) => e.textContent.trim() && !e.closest('[hidden], [aria-hidden="true"], .sr'))
+            .filter((e) => !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || !e.getBoundingClientRect().height)
+            .map((e) => `${e.tagName} ${e.textContent.trim().slice(0, 40)}`),
+        );
+        assert.deepEqual(unseen, [], path);
+      });
+      assert.deepEqual(page.problems, [], path);
+      await page.close();
+    }
+  });
+});

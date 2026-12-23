@@ -1,0 +1,415 @@
+/* SHWAT UI: tokens and signature classes. Night is the default here; .paper switches a block to the light set. */
+:root {
+  --bg: #050505;
+  --surface: #0c0c0e;
+  --sunk: #141417;
+  --text: #ededed;
+  --muted: #b4b4b9;
+  --faint: #96969c;
+  --line: #262629;
+  --line-input: #6e6e75;
+  --accent: #ff0080;
+  --on-accent: #050505;
+  --wash: #240046;
+  --chart: #8b00ff;
+  --ok: #3ddc97;
+  --warn: #ffb800;
+  --danger: #ff5c6c;
+  --signal: #ff0080; /* light only: glitch slices, live squares */
+  --volt: #8b00ff; /* light only: blooms, tiles, glitch slices */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(18px, 6vw, 78px);
+  --sans: var(--font-archivo), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+  --serif: var(--font-serif), Georgia, serif;
+  color-scheme: dark;
+}
+.paper {
+  --bg: #ededed;
+  --surface: #f7f7f7;
+  --sunk: #e2e2e4;
+  --text: #050505;
+  --muted: #505056;
+  --faint: #5c5c63;
+  --line: #cbcbd0;
+  --line-input: #76767c;
+  --accent: #be005f;
+  --on-accent: #ffffff;
+  --wash: #e2d2f6;
+  --chart: #7600d9;
+  --ok: #006842;
+  --warn: #7d4c00;
+  --danger: #ba1226;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+button {
+  cursor: pointer;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Layout ---- */
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-top: clamp(72px, 10vw, 128px);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 10;
+  translate: 0 -200%;
+}
+.skip:focus {
+  translate: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ---- Type ---- */
+.display {
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+.title-page {
+  font-size: clamp(2.05rem, 9.4vw, 8rem);
+}
+.title-section {
+  font-size: clamp(1.8rem, 6.4vw, 5.2rem);
+}
+.title-small {
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.figure {
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+.editorial {
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.muted {
+  color: var(--muted);
+}
+.faint {
+  color: var(--faint);
+}
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--faint);
+}
+.path b {
+  font-weight: 400;
+  color: var(--accent);
+}
+/* One word, on black, at display size. The padding keeps the last glyph whole. */
+.chrome {
+  background-image: linear-gradient(178deg, #fff 0%, #d9d9d9 22%, #8e8e8e 46%, #4a4a4e 50%, #b8b8b8 58%, #fff 78%, #9a9a9a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+  margin-right: -0.06em;
+}
+.stop {
+  color: var(--signal);
+}
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.link:hover {
+  color: var(--text);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-input);
+  background: transparent;
+  color: var(--text);
+  font: 500 0.75rem var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+/* The second declaration gives the brackets empty alt text, so they stay out of the button's name. */
+.btn:not(.plain)::before {
+  content: '[';
+  content: '[' / '';
+  opacity: 0.55;
+  transition: transform 0.35s var(--ease);
+}
+.btn:not(.plain)::after {
+  content: ']';
+  content: ']' / '';
+  opacity: 0.55;
+  transition: transform 0.35s var(--ease);
+}
+.btn:hover:not(:disabled) {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.btn:hover:not(:disabled)::before {
+  transform: translateX(-0.25em);
+}
+.btn:hover:not(:disabled)::after {
+  transform: translateX(0.25em);
+}
+.btn-primary {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn[aria-pressed='true'],
+.btn[aria-current='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---- Fields ---- */
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-input);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem; /* smaller than 16px makes iPhones zoom in */
+}
+select.field {
+  appearance: none;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--faint) 50%), linear-gradient(-45deg, transparent 50%, var(--faint) 50%);
+  background-position: right 17px center, right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+input[type='range'] {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--accent);
+}
+
+/* ---- Light ---- */
+.bloom {
+  background: radial-gradient(42% 58% at 76% 24%, rgb(139 0 255 / 0.5), transparent 72%),
+    radial-gradient(60% 70% at 52% 42%, rgb(36 0 70 / 0.95), transparent 78%),
+    radial-gradient(26% 34% at 96% 62%, rgb(255 0 128 / 0.16), transparent 72%), #050505;
+}
+.live {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+  animation: live 1.6s ease-in-out infinite;
+}
+@keyframes live {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---- Glitch: <a class="glitch-host"><span class="glitch" data-text="Tasks">Tasks</span></a> ---- */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.glitch::before {
+  color: var(--signal);
+}
+.glitch::after {
+  color: var(--volt);
+}
+.glitch-host:hover .glitch::before,
+.glitch-host:focus-visible .glitch::before {
+  opacity: 0.9;
+  animation: slice-a 0.6s steps(2) 1 both;
+}
+.glitch-host:hover .glitch::after,
+.glitch-host:focus-visible .glitch::after {
+  opacity: 0.9;
+  animation: slice-b 0.6s steps(2) 1 both;
+}
+@keyframes slice-a {
+  0% { clip-path: inset(12% 0 70% 0); transform: translateX(-0.06em); }
+  25% { clip-path: inset(62% 0 14% 0); transform: translateX(0.05em); }
+  50% { clip-path: inset(30% 0 48% 0); transform: translateX(-0.08em); }
+  75% { clip-path: inset(80% 0 4% 0); transform: translateX(0.03em); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+@keyframes slice-b {
+  0% { clip-path: inset(70% 0 10% 0); transform: translateX(0.06em); }
+  25% { clip-path: inset(8% 0 76% 0); transform: translateX(-0.05em); }
+  50% { clip-path: inset(52% 0 30% 0); transform: translateX(0.07em); }
+  75% { clip-path: inset(20% 0 66% 0); transform: translateX(-0.03em); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in 0.6in;
+  }
+  html,
+  body {
+    background: #fff;
+    color: #050505;
+    color-scheme: light; /* a dark scheme would print dark margins */
+  }
+  .no-print {
+    display: none !important;
+  }
+}

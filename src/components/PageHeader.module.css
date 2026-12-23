@@ -1,0 +1,25 @@
+.head {
+  position: relative;
+  padding-top: clamp(124px, 15vw, 190px);
+}
+.head h1 {
+  margin: 22px 0 clamp(24px, 3.4vw, 44px) -0.03em;
+}
+.long {
+  font-size: clamp(1.9rem, 7.2vw, 6.2rem);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 56px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.sub {
+  flex: 1 1 340px;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}

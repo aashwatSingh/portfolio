@@ -1,0 +1,83 @@
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+.rules button {
+  min-height: 40px;
+  padding: 0 13px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.editions,
+.under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px clamp(24px, 3.4vw, 52px);
+}
+.editions :global(.label) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.text {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.text mark {
+  background: var(--wash);
+  color: var(--text);
+  padding: 0 0.15em;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.text[data-new] mark {
+  text-decoration: none;
+  box-shadow: inset 0 -2px var(--accent);
+}
+.under {
+  margin-top: 34px;
+}
+.verdict {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.verdict :global(.display) {
+  font-size: clamp(1.5rem, 3.1vw, 2.5rem);
+  color: var(--ok);
+}
+.verdict[data-status='changed'] :global(.display) {
+  color: var(--danger);
+}
+.verdict[data-status='reworded'] :global(.display) {
+  color: var(--warn);
+}
+.verdict li {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.verdict > p:last-child {
+  max-width: 48ch;
+}
+.edit {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+}
+.edit textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .editions,
+  .under {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

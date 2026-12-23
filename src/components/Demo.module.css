@@ -1,0 +1,27 @@
+.demo {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  padding: 14px clamp(16px, 2.4vw, 28px);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.bar p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+.bar p:last-child {
+  flex: 1 1 320px;
+}
+.body {
+  padding: clamp(16px, 2.4vw, 28px);
+  min-height: 420px;
+}
