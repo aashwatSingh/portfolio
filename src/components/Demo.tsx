@@ -1,21 +1,27 @@
 'use client';
 
-import { Component, type ComponentType, lazy, type LazyExoticComponent, type ReactNode, Suspense } from 'react';
+import dynamic from 'next/dynamic';
+import { Component, type ComponentType, type ReactNode } from 'react';
 import styles from './Demo.module.css';
 
-/** Each demo is its own download, fetched when it's first opened. */
-const demos: Record<string, LazyExoticComponent<ComponentType>> = {
-  'tax-shoebox': lazy(() => import('@/demos/TaxShoebox')),
-  songbox: lazy(() => import('@/demos/Songbox')),
-  walkthru: lazy(() => import('@/demos/WalkThru')),
-  amended: lazy(() => import('@/demos/Amended')),
-  linecheck: lazy(() => import('@/demos/LineCheck')),
-  resurvey: lazy(() => import('@/demos/Resurvey')),
+const loading = () => <p className="label faint">Loading</p>;
+
+/**
+ * Each demo is its own download, fetched when it's first opened. next/dynamic, unlike React.lazy, also links the
+ * demo's styles in the page's HTML, so a demo that is there from the start never shows up unstyled.
+ */
+const demos: Record<string, ComponentType> = {
+  'tax-shoebox': dynamic(() => import('@/demos/TaxShoebox'), { loading }),
+  songbox: dynamic(() => import('@/demos/Songbox'), { loading }),
+  walkthru: dynamic(() => import('@/demos/WalkThru'), { loading }),
+  amended: dynamic(() => import('@/demos/Amended'), { loading }),
+  linecheck: dynamic(() => import('@/demos/LineCheck'), { loading }),
+  resurvey: dynamic(() => import('@/demos/Resurvey'), { loading }),
 };
 
 /**
  * Keeps a demo that fails to download (a dropped connection, or a site update since the page was opened) from
- * taking the rest of the page with it. Reloading fetches the current files and comes back to the same project.
+ * taking the rest of the page with it. Reloading fetches the current files and opens the same demo.
  */
 class Contained extends Component<{ slug: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -47,9 +53,7 @@ export function Demo({ slug, name, tryIt }: { slug: string; name: string; tryIt:
       </div>
       <div className={styles.body}>
         <Contained slug={slug}>
-          <Suspense fallback={<p className="label faint">Loading</p>}>
-            <Body />
-          </Suspense>
+          <Body />
         </Contained>
       </div>
     </section>

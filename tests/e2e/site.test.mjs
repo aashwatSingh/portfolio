@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { engine, eventually, loaded, names, pages, site, slugs } from './helpers.mjs';
+import { engine, eventually, loaded, names, openDemo, pages, site, slugs } from './helpers.mjs';
 
 const app = site(0);
 const out = new URL('../../out/', import.meta.url);
@@ -116,6 +116,25 @@ test('the smoke gives way to the still picture on a computer too slow for it', {
   await eventually(async () => assert.equal(await smoke.getAttribute('data-live'), 'false'), 20000);
 });
 
+test('a demo that is in the page from the start is styled before any script runs', async (t) => {
+  const context = await app.browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  for (const slug of slugs) {
+    await page.goto(`${app.base}/work/${slug}`);
+    const { used, unstyled } = await page.evaluate(() => {
+      const css = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText).join();
+      // A large demo waits in a hidden block at the end of the page.
+      const used = new Set([...document.querySelectorAll('[data-demo] > div:last-child [class], [hidden][id^="S:"] [class]')]
+        .flatMap((e) => e.getAttribute('class').split(' '))
+        .filter((name) => /^[\w-]{6}_/.test(name)));
+      return { used: used.size, unstyled: [...used].filter((name) => !css.includes(`.${name}`)) };
+    });
+    assert.ok(used > 3, slug);
+    assert.deepEqual(unstyled, [], slug);
+  }
+});
+
 describe('layout', { concurrency: 3 }, () => {
   const sideways = (page) =>
     page.evaluate(() => {
@@ -141,8 +160,7 @@ describe('layout', { concurrency: 3 }, () => {
 
   test('at 320px the home page does not scroll sideways with every demo open', async (t) => {
     const page = await app.open(t, '/', narrow);
-    for (const name of names.slice(1)) await page.getByRole('button', { name: new RegExp(`^Try it\\s+${name}$`) }).click();
-    for (const name of names) await loaded(page.getByRole('region', { name: `${name} demo` }));
+    for (const name of names.slice(1)) await loaded(await openDemo(page, name));
     await page.waitForLoadState('networkidle');
     assert.deepEqual(await sideways(page), []);
     assert.deepEqual(await spilling(page), []);

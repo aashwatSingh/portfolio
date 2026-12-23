@@ -56,6 +56,9 @@ export function site(offset) {
     });
     // In Firefox this sometimes never comes, though every request has finished.
     await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
+    // Until React has taken over the page, a click does nothing.
+    const alive = () => Object.keys(document.querySelector('main a, main button') ?? {}).some((k) => k.startsWith('__react'));
+    await page.waitForFunction(alive);
     return Object.assign(page, { problems, response });
   };
 
@@ -67,6 +70,19 @@ export function site(offset) {
     return { page, demo };
   };
   return it;
+}
+
+/**
+ * Opens a demo on the home page and waits for it. A demo that has just loaded pushes the next button down, and a
+ * click that is pressed before the move and released after it lands on nothing, so press again as a person would.
+ */
+export async function openDemo(page, name) {
+  const demo = page.getByRole('region', { name: `${name} demo` });
+  await eventually(async () => {
+    if (!(await demo.count())) await page.getByRole('button', { name: `Try it ${name}` }).click({ timeout: 2000 });
+    assert.equal(await demo.count(), 1);
+  });
+  return demo;
 }
 
 export const loaded = (demo) => eventually(async () => assert.ok((await demo.locator('button, input, select').count()) > 0, 'demo never loaded'));

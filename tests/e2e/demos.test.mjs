@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { chromium } from 'playwright';
-import { engine, eventually, loaded, names, shows, site } from './helpers.mjs';
+import { engine, eventually, loaded, names, openDemo, shows, site } from './helpers.mjs';
 
 const app = site(1);
 /** Only Chromium can stand in a pretend microphone. */
@@ -42,7 +42,7 @@ test('every demo on the home page opens and closes in place', async (t) => {
     if (i > 0) {
       assert.equal(await button.getAttribute('aria-expanded'), 'false', name);
       assert.equal(await demo.count(), 0, name);
-      await button.click();
+      await openDemo(page, name);
     }
     assert.equal(await button.getAttribute('aria-expanded'), 'true', name);
     await loaded(demo);
@@ -54,20 +54,27 @@ test('every demo on the home page opens and closes in place', async (t) => {
   assert.deepEqual(page.problems, []);
 });
 
+test('before the page is ready, Try it opens the project page instead of doing nothing', async (t) => {
+  const context = await app.browser.newContext({ javaScriptEnabled: false }); // the page never becomes ready
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(app.base);
+  await page.getByRole('button', { name: 'Try it Songbox' }).click();
+  await page.waitForURL(/\/work\/songbox\??$/);
+  await page.getByRole('heading', { level: 1, name: 'Songbox' }).waitFor();
+});
+
 test('a demo that fails to download leaves the rest of the page alone, and reloading brings it back', async (t) => {
   const page = await app.open(t, '/');
   const chunks = '**/_next/static/chunks/**';
   await page.route(chunks, (route) => route.abort());
-  await page.getByRole('button', { name: 'Try it Songbox' }).click();
-  const demo = page.getByRole('region', { name: 'Songbox demo' });
+  const demo = await openDemo(page, 'Songbox');
   await shows(demo, /This demo didn't load/);
   assert.equal(await page.getByRole('heading', { level: 3, name: 'Resurvey' }).count(), 1);
   await page.unroute(chunks);
   await demo.getByRole('button', { name: 'Reload the page' }).click();
-  await page.waitForURL(/#songbox$/);
-  await page.getByRole('button', { name: 'Try it Songbox' }).click();
-  await loaded(demo);
-  await demo.getByRole('button', { name: 'Play', exact: true }).waitFor();
+  await demo.getByRole('button', { name: 'Play', exact: true }).waitFor(); // it opens again by itself
+  assert.match(page.url(), /#songbox$/);
 });
 
 test('Tax Shoebox: cache first, then Claude, then your own correction', async (t) => {
