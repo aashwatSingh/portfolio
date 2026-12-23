@@ -5,13 +5,16 @@ export const steps = [
   { title: 'Write the look down', text: 'I had Claude Code turn it into three files: the rules, the colors and classes, and the smoke. The rules say what each part is for, so they still make sense on a page the original never had.' },
   { title: 'Put it on finished apps', text: 'Tax Shoebox and ProjectForge wear it now. Both already had light themes and tests, and ProjectForge has color-blind palettes, so the system had to keep all of that.' },
   { title: 'Write the mistakes down too', text: 'What went wrong while porting is in the rules as a list of traps, each with its fix. The next project starts out knowing about them.' },
-  { title: 'Turn the smoke to liquid', text: 'This site takes the look one step further. The smoke became black liquid metal that ripples when you move or tap, and the buttons fill like a spreading drop.' },
+  { title: 'Turn the smoke to liquid', text: 'This site takes the look one step further. The smoke became black liquid metal that ripples when you move or tap, and the buttons fill like a spreading drop. Then it went back into the skill as a second option.' },
 ];
 
 export const files = [
-  { name: 'SKILL.md', size: '85 lines', text: 'The rules, the steps, the traps and a checklist. Claude Code reads this first.' },
+  { name: 'SKILL.md', size: '110 lines', text: 'The rules, the steps, the traps and a checklist. Claude Code reads this first.' },
   { name: 'assets/obsidian.css', size: '233 lines', text: 'Colors for both themes, type, buttons, labels and the glitch.' },
-  { name: 'assets/smoke.ts', size: '196 lines', text: 'The original violet smoke. Plain WebGL with no libraries, like the liquid that replaced it here.' },
+  { name: 'assets/smoke.ts', size: '196 lines', text: 'The original violet smoke. Plain WebGL with no libraries.' },
+  { name: 'assets/liquid.ts', size: '267 lines', text: 'The liquid at the top of this page, also plain WebGL.' },
+  { name: 'assets/LiquidBackdrop.tsx', size: '78 lines', text: 'Puts the liquid on a React page, and holds it still on a computer too slow for it.' },
+  { name: 'assets/liquid.css', size: '85 lines', text: 'The shade behind the text, the chrome that follows the pointer and the buttons that fill.' },
 ];
 
 export const rules = [
@@ -26,6 +29,7 @@ export const traps = [
   { title: 'Brackets that talk', text: 'The square brackets on buttons are drawn with CSS, and screen readers were reading them out as part of the name. Giving them empty alternative text fixed it.' },
   { title: 'The clipped last letter', text: 'Tight letter spacing makes a word’s box narrower than its last letter, so chrome text lost its right edge. A sliver of padding, cancelled by a negative margin, brings it back.' },
   { title: 'Pink that looks like an error', text: 'With pink as the signal color, red errors looked like active items. Errors moved toward coral.' },
+  { title: 'Light that moves', text: 'The liquid’s bright streaks drift behind the words, so text that was readable one moment wasn’t the next. Contrast is now measured at many moments, and the shade grows with the text.' },
 ];
 
 export const usedIn = [
