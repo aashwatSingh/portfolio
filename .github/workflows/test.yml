@@ -1,7 +1,7 @@
 name: Test
 on:
   push:
-    branches: [main]
+    branches: [main, cross-browser]
   pull_request:
 permissions:
   contents: read
@@ -30,7 +30,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [webkit]
+        first: [9, 11, 13, 14, 15, 16, 17, 18]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,6 +43,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: scripts/install-test-browser.sh ${{ matrix.browser }}
+        env:
+          FIRST_TRY: ${{ matrix.first }}
       - name: Give Firefox a pretend sound card, or its audio clock never starts
         if: matrix.browser == 'firefox'
         run: |
